@@ -1,0 +1,4 @@
+- name: restart alertmanager
+  service:
+    name: prometheus-alertmanager
+    state: restarted

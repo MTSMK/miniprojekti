@@ -1,0 +1,33 @@
+global:
+  scrape_interval:     15s 
+  evaluation_interval: 15s 
+
+  external_labels:
+      monitor: 'valvontapalvelin'
+
+
+alerting:
+  alertmanagers:
+  - static_configs:
+    - targets: ['localhost:9093']
+
+
+rule_files:
+    - "/etc/prometheus/alerts.yml"
+
+scrape_configs:
+  - job_name: 'prometheus'
+
+    scrape_interval: 5s
+    scrape_timeout: 5s
+
+
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: node
+    static_configs:
+      {% for host in groups['monitored'] %}
+      - targets: ['{{ hostvars[host]['ansible_host'] | default(host.split('@')[-1]) }}:9100']
+      {% endfor %}
+      

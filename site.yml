@@ -1,0 +1,11 @@
+- hosts: monitored
+  become: true
+  roles:
+    - node
+
+- hosts: monitoring
+  become: true
+  roles:
+    - prometheus
+    - grafana
+    - alertmanager

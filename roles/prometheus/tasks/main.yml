@@ -1,0 +1,25 @@
+- name: Asennetaan paketti
+  apt:
+    name: prometheus
+    state: present
+    update_cache: true
+
+- name: Kopioidaan asetustiedosto paikalleen
+  template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    mode: "0644"
+  notify: restart prometheus
+
+- name: Kopioidaan hälytystiedosto paikalleen
+  copy:
+    src: alerts.yml
+    dest: /etc/prometheus/alerts.yml
+    mode: "0644"
+  notify: restart prometheus  
+
+- name: Potkitaan, jos tarve
+  service:
+    name: prometheus
+    state: started
+    enabled: true

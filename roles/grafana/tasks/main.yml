@@ -1,0 +1,72 @@
+- name: Asenna tarvittavat paketit
+  apt:
+    name:
+      - apt-transport-https
+      - wget
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Luo /etc/apt/keyrings -hakemisto
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Lataa Grafanan GPG-avain
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg-full.key
+    dest: /etc/apt/keyrings/grafana.asc
+    mode: '0644'
+
+- name: Lisää Grafanan APT-pakettivarasto
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main"
+    filename: grafana
+    state: present
+
+- name: Asenna Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: yes
+
+- name: Luo kansio valmiille dashboardeille
+  file:
+    path: /var/lib/grafana/dashboards
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+
+- name: Konfiguroi Prometheus-datasource
+  copy:
+    src: datasources.yml
+    dest: /etc/grafana/provisioning/datasources/prometheus.yml
+    owner: root
+    group: grafana
+    mode: '0640'
+  notify: Restart grafana
+
+- name: Konfiguroi dashboard
+  copy:
+    src: dashboards.yml
+    dest: /etc/grafana/provisioning/dashboards/dashboards.yml
+    owner: root
+    group: grafana
+    mode: '0640'
+  notify: Restart grafana
+  
+- name: Kopioi Node Exporter -dashboard
+  copy:
+    src: node-exporter-full.json
+    dest: /var/lib/grafana/dashboards/node-exporter-full.json
+    owner: grafana
+    group: grafana
+    mode: '0644'
+    
+- name: Käynnistä Grafana-palvelu ja aseta se käynnistymään automaattisesti
+  ansible.builtin.systemd:
+    name: grafana-server
+    state: started
+    enabled: yes

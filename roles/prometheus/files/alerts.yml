@@ -1,0 +1,13 @@
+groups:
+  - name: test
+    rules:
+      - alert: InstanceDown
+        expr: up{job="node"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          team: exampleteam
+        annotations:
+          summary: "Kohdepalvelin {{ $labels.instance }} on alhaalla"
+          description: "Palvelin {{ $labels.instance }} (job: {{ $labels.job }}) ei vastaa."
+        
